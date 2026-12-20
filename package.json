@@ -1,0 +1,35 @@
+{
+  "name": "sequence",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Online multiplayer card & board game (working title: Sequence)",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p shared && tsc -p shared/test && tsc -p server && tsc -p client",
+    "test": "vitest run",
+    "sim": "vitest run shared/test/simulation.test.ts",
+    "dev": "npm run dev -w @sequence/client",
+    "build": "npm run build -w @sequence/client && npm run build -w @sequence/server",
+    "start": "npm start -w @sequence/server",
+    "dev:server": "npm run dev -w @sequence/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

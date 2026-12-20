@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3d0a1d">
+<title>Sequence</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23e9b949%27 stroke=%27%239a6a12%27 stroke-width=%273%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%232d6cdf%27/%3E%3C/svg%3E">
+<meta name="description" content="A festive card and board game for 2 to 12 players: make rows of five on a 10 by 10 board of playing cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&family=Hind+Vadodara:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- ================= OPENING ANIMATION ================= -->
+<div class="splash" id="splash">
+  <div class="sp-stage" aria-hidden="true">
+    <div class="sp-coin" id="spCoin"></div>
+    <div class="sp-title">Sequence</div>
+    <div class="sp-row"><i></i><i></i><i></i><i></i><i></i><b class="sp-line"></b></div>
+  </div>
+  <button class="sp-skip" id="spSkip">Skip</button>
+</div>
+<!-- ================= HOME ================= -->
+<section id="home" aria-label="Home">
+  <div class="home">
+    <div class="toran" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1 class="logo" data-t="title">Sequence</h1>
+    <p class="tag" data-t="tagline"></p>
+    <button class="btn gold contbtn" id="homeContinue" data-t="continueGame" hidden></button>
+    <div class="modes">
+      <button class="mode" id="goOnline"><span class="mic" id="icOnline"></span><b data-t="homeOnline"></b><span class="note" data-t="homeOnlineSub"></span></button>
+      <button class="mode" id="goDevice"><span class="mic" id="icDevice"></span><b data-t="homeDevice"></b><span class="note" data-t="homeDeviceSub"></span></button>
+    </div>
+    <button class="btn setbtn" id="homeSettings"><span id="icSettings"></span><span data-t="settings"></span></button>
+    <div class="homerow">
+      <button class="btn" id="homeRules" data-t="rules"></button>
+      <button class="btn" id="homeTutorial" data-t="tutorial"></button>
+    </div>
+    <a class="privlink" href="privacy.html" data-t="privacy"></a>
+  </div>
+</section>
+
+<!-- ================= ONLINE (hub, create room, waiting room) ================= -->
+<section id="online" aria-label="Online play"><div class="onl" id="onlBody"></div></section>
+
+<!-- ================= LOBBY ================= -->
+<section id="lobby" aria-label="Game setup">
+  <div class="lob">
+    <div class="hero">
+      <div class="toran" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 class="logo" data-t="title">Sequence</h1>
+      <p class="tag" data-t="tagline"></p>
+      <div class="table" id="table"><div class="felt"></div><div class="center"><b id="tblCount">2</b><span id="tblSub"></span></div></div>
+      <p class="note" data-t="tapSeat"></p>
+    </div>
+    <div class="card-panel">
+      <div class="lbl" data-t="howMany"></div>
+      <div class="counts" id="counts"></div>
+      <div id="teamWrap"><div class="lbl" data-t="teams"></div><div class="seg" id="teamSeg"></div></div>
+      <p class="note" id="lobInfo"></p>
+      <div class="lbl" data-t="seats"></div>
+      <div class="rows" id="seatRows"></div>
+      <div class="startrow">
+        <button class="btn" id="lobBack" data-t="back"></button>
+        <button class="btn gold" id="startBtn" data-t="start"></button>
+        <button class="btn" id="lobRules" data-t="rules"></button>
+        <button class="btn" id="lobTutorial" data-t="tutorial"></button>
+        <button class="icon" id="lobSettings"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" aria-label="Sequence game">
+  <header class="top">
+    <span class="mini-logo" data-t="title">Sequence</span>
+    <div class="turn" id="turnPill" aria-live="polite"><span class="dot" id="turnDot"></span><b id="turnName"></b></div>
+    <div class="scores" id="scorePills"></div>
+    <div class="tools">
+      <button class="icon" id="reactBtn" hidden></button>
+      <button class="icon chatb" id="chatBtn" hidden><span class="badge" id="chatBadge" hidden></span></button>
+      <button class="icon" id="infoBtn"></button>
+      <button class="icon" id="soundBtn"></button>
+      <button class="icon" id="menuBtn"></button>
+    </div>
+  </header>
+  <aside class="side" id="leftSide"></aside>
+  <main class="stage" id="stage">
+    <div class="frame" id="frame">
+      <div class="board" id="board" role="grid" aria-label="Board"></div>
+      <svg class="lines" id="lines" aria-hidden="true"></svg>
+    </div>
+  </main>
+  <aside class="side" id="rightSide"><div id="rightLog"></div><div class="chatbox" id="sideChat" hidden></div></aside>
+  <div class="reactbar" id="reactBar" hidden></div>
+  <div class="dock">
+    <div class="coach" id="coach" hidden></div>
+    <div class="statusrow"><div class="tmr" id="tmr" hidden role="timer"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="tmrArc"/></svg><b id="tmrNum"></b></div>
+    <div class="status" id="status" aria-live="polite"></div></div>
+    <div class="handrow">
+      <div class="pile disc" id="discPile" role="img"></div>
+      <div class="fan" id="fan"></div>
+      <button class="pile drawp" id="drawPile" disabled></button>
+    </div>
+  </div>
+</section>
+
+<div class="curtain" id="curtain" hidden>
+  <div class="lock" id="lockIc"></div>
+  <p class="note" data-t="passTo"></p>
+  <h2 id="curName"></h2>
+  <button class="btn gold" id="revealBtn"></button>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Players and log"><div class="grab"></div><div id="drawerBody"></div><div class="chatbox" id="drawerChat" hidden></div></div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="banner" id="banner"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="netbar" id="netBar" role="status" hidden></div>
+<canvas id="fx"></canvas>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
