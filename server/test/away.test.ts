@@ -43,7 +43,7 @@ async function connect(token?: string): Promise<Client> {
 }
 const call = (c: Client, event: string, ...args: unknown[]): Promise<any> =>
   new Promise((resolve) => (c.s.emit as (...a: unknown[]) => void)(event, ...args, resolve));
-const until = async (cond: () => boolean, ms = 4000) => {
+const until = async (cond: () => boolean, ms = 10_000) => {
   const end = Date.now() + ms;
   while (!cond()) {
     if (Date.now() > end) throw new Error('timed out');

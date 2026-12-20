@@ -174,6 +174,7 @@ function noticeDrops(was: RoomInfo, r: RoomInfo): void {
   if (r.status !== 'playing') return;
   r.seats.forEach((_, i) => {
     const before = humanAt(was, i), now = humanAt(r, i);
+    if (before && !before.away && before.playerId !== r.you.playerId && r.seats[i]?.kind === 'bot') return toast(t('leftGame')(before.name));
     if (!before || !now || before.playerId !== now.playerId || now.playerId === r.you.playerId) return;
     if (before.connected && !now.connected) toast(t('dropped')(now.name));
     if (!before.connected && now.connected) toast(t('backOnline')(now.name));

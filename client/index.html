@@ -9,7 +9,7 @@
 <meta name="description" content="A festive card and board game for 2 to 12 players: make rows of five on a 10 by 10 board of playing cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&family=Hind+Vadodara:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&family=Hind+Vadodara:wght@400;600;700&display=swap" rel="stylesheet" media="print" id="fontCss">
 </head>
 <body>
 <!-- ================= OPENING ANIMATION ================= -->
@@ -78,6 +78,7 @@
     <span class="mini-logo" data-t="title">Sequence</span>
     <div class="turn" id="turnPill" aria-live="polite"><span class="dot" id="turnDot"></span><b id="turnName"></b></div>
     <div class="scores" id="scorePills"></div>
+    <button class="pstrip" id="pStrip" type="button"></button>
     <div class="tools">
       <button class="icon" id="reactBtn" hidden></button>
       <button class="icon chatb" id="chatBtn" hidden><span class="badge" id="chatBadge" hidden></span></button>

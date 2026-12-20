@@ -23,8 +23,16 @@ export function createApp(cfg: Config, gameOpts: Partial<GameServerOptions> = {}
 
   const dir = cfg.clientDir ? resolve(cfg.clientDir) : null;
   if (dir && existsSync(join(dir, 'index.html'))) {
-    app.use(express.static(dir, { index: 'index.html', maxAge: cfg.production ? '1h' : 0 }));
-    app.get('/r/:code', (_req, res) => res.sendFile(join(dir, 'index.html')));
+    app.use(
+      express.static(dir, {
+        index: 'index.html',
+        // Built files in /assets have a content hash in their name, so they can be kept for a year.
+        // Everything else (index.html, privacy.html) is checked again on each visit so updates show at once.
+        setHeaders: (res, path) =>
+          res.setHeader('Cache-Control', cfg.production && /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache'),
+      }),
+    );
+    app.get('/r/:code', (_req, res) => res.sendFile(join(dir, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } }));
   }
 
   const http = createServer(app);

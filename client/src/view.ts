@@ -180,6 +180,7 @@ export function update(): void {
   $('scorePills').innerHTML = v.teams
     .map((tm, i) => `<span class="spill" title="${esc(teamName(v, i))}"><span class="dot" style="background:${TEAMHEX[i]}"></span><span class="stars">${'★'.repeat(tm.seqs.length)}${'☆'.repeat(Math.max(0, v.need - tm.seqs.length))}</span></span>`)
     .join('');
+  renderStrip(v);
 
   let st: string, acts = '';
   if (v.over) st = result;
@@ -331,6 +332,23 @@ function renderPiles(): void {
     dc.setAttribute('aria-label', t('discAria')(m) + (m ? ': ' + top[top.length - 1] : ''));
     delete dc.dataset.land;
   }
+}
+
+/* ---------------- phone players strip ---------------- */
+
+/** Every player at a glance on phones and tablets (wide screens have the side panel instead). */
+function renderStrip(v: PublicState): void {
+  const cpu = ctl?.cpu ?? [], me = ctl?.visibleSeat();
+  const el = $('pStrip');
+  el.innerHTML = v.players
+    .map((pl, i) => {
+      const cls = 'pchip' + (i === v.turn && !v.over ? ' cur' : '') + (i === me ? ' me' : '') + (ctl?.offline?.[i] ? ' off' : '');
+      const tag = i === me ? (pl.name.toLowerCase() === t('youTag').toLowerCase() ? '' : t('youTag')) : cpu[i] ? t('cpuTag') : ctl?.offline?.[i] ? t('offline') : '';
+      return `<span class="${cls}"><span class="dot" style="background:${TEAMHEX[pl.team]}"></span><span class="pn">${esc(pl.name)}</span>${tag ? `<span class="ptag">${esc(tag)}</span>` : ''}<span class="pc">${pl.handCount}</span></span>`;
+    })
+    .join('');
+  el.setAttribute('aria-label', `${teamed(v) ? t('teamsH') : t('players')}: ${v.players.map((pl) => pl.name).join(', ')}`);
+  el.querySelector('.cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 /* ---------------- side panels ---------------- */
@@ -592,6 +610,7 @@ export function initView(): void {
   $('menuBtn').addEventListener('click', () => { sfx('tap'); openMenu(); });
   $('soundBtn').addEventListener('click', toggleSound);
   $('infoBtn').addEventListener('click', () => openDrawer(false));
+  $('pStrip').addEventListener('click', () => openDrawer(false));
   $('chatBtn').addEventListener('click', () => openDrawer(true));
   $('reactBtn').addEventListener('click', () => {
     sfx('tap');

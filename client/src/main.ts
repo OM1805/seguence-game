@@ -11,6 +11,10 @@ import { offerTutorialOnce, TutorialGame } from './tutorial.js';
 import { store } from './store.js';
 import { applyStatic, initView, nav, openSettings, setController, showScreen, toast } from './view.js';
 
+// The web fonts load without holding up the first paint (index.html starts them as media="print").
+const fontCss = document.getElementById('fontCss') as HTMLLinkElement | null;
+if (fontCss) fontCss.media = 'all';
+
 function renderHome(): void {
   $('icOnline').innerHTML = IC.globe;
   $('icDevice').innerHTML = IC.phone;
