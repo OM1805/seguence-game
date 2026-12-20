@@ -194,7 +194,7 @@ h2,h3{margin:0}
 .status .acts{display:flex;gap:6px}
 /* turn timer ring next to the status line */
 .statusrow{display:flex;align-items:center;justify-content:center;gap:8px}
-.tmr{position:relative;width:36px;height:36px;flex:none}
+.tmr{position:relative;width:36px;height:36px;flex:none;will-change:transform;contain:layout paint}
 .tmr[hidden]{display:none}
 .tmr svg{width:100%;height:100%;transform:rotate(-90deg)}
 .tmr circle{fill:none;stroke-width:3.5}

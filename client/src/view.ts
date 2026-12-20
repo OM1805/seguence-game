@@ -118,11 +118,16 @@ export function buildBoard(): void {
   update();
 }
 
+/** Width of the hand area and the window height, measured on resize (reading them forces a full layout). */
+let fanW = 0, viewH = 0;
+
 export function layout(): void {
   if (!$('game').classList.contains('on')) return;
   const st = $('stage'), w = st.clientWidth - 16, h = st.clientHeight - 16;
   const bs = Math.max(240, Math.floor(Math.min(w, h)));
-  document.documentElement.style.setProperty('--bs', bs + 'px');
+  setRootVar('--bs', bs + 'px');
+  fanW = $('fan').clientWidth;
+  viewH = innerHeight;
   if (ctl) {
     positionFan();
     redrawLines(false);
@@ -150,7 +155,7 @@ export function update(): void {
     const i = +el.dataset.cell!, o = v.owner[i], isT = tgt.has(i);
     el.classList.toggle('tg', isT);
     el.classList.toggle('rm', isT && rm);
-    el.tabIndex = isT ? 0 : -1;
+    if (el.tabIndex !== (isT ? 0 : -1)) el.tabIndex = isT ? 0 : -1;
     el.classList.toggle('lk', v.locked[i]);
     el.classList.toggle('hint', !fCard && !!hint?.cells?.includes(i));
     el.classList.toggle('last', !!(v.lastMove && v.lastMove.cell === i && !v.lastMove.removed));
@@ -171,7 +176,8 @@ export function update(): void {
       }
     }
     delete el.dataset.fresh;
-    el.setAttribute('aria-label', (LAYOUT[i] === 'FREE' ? 'Free corner' : LAYOUT[i]) + (o !== null ? ', ' + t('color')[o] : ''));
+    const label = (LAYOUT[i] === 'FREE' ? 'Free corner' : LAYOUT[i]) + (o !== null ? ', ' + t('color')[o] : '');
+    if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
   });
 
   const result = v.over ? (v.winner === null ? t('drawn') : t('wins')(teamName(v, v.winner))) : '';
@@ -263,12 +269,25 @@ function renderHand(): void {
   positionFan();
 }
 
+/** Sets a page-wide size only when it changes: every change restyles the whole page, which is slow on phones. */
+const rootVars = new Map<string, string>();
+function setRootVar(name: string, value: string): void {
+  if (rootVars.get(name) === value) return;
+  rootVars.set(name, value);
+  document.documentElement.style.setProperty(name, value);
+}
+
 function positionFan(): void {
   const cards = [...$('fan').querySelectorAll<HTMLElement>('.hc')], n = cards.length;
   if (!n) return;
-  const fw = $('fan').clientWidth || Math.min(innerWidth - 20, 720);
-  const cw = Math.round(Math.max(50, Math.min(innerHeight < 700 ? 64 : 84, fw / (Math.max(n, 5) * 0.62 + 0.6))));
-  document.documentElement.style.setProperty('--cw', cw + 'px');
+  // The width is measured on resize (layout()); reading it here would force a slow full-page layout on every move.
+  if (!fanW) {
+    fanW = $('fan').clientWidth;
+    viewH = innerHeight;
+  }
+  const fw = fanW || Math.min(innerWidth - 20, 720);
+  const cw = Math.round(Math.max(50, Math.min(viewH < 700 ? 64 : 84, fw / (Math.max(n, 5) * 0.62 + 0.6))));
+  setRootVar('--cw', cw + 'px');
   const spread = Math.min(22, n * 3.2);
   const step = n > 1 ? Math.min(cw * 0.8, (fw - cw * 1.9) / (n - 1)) : 0;
   cards.forEach((el, i) => {
@@ -336,6 +355,8 @@ function renderPiles(): void {
 
 /* ---------------- phone players strip ---------------- */
 
+let stripTurn = -1;
+
 /** Every player at a glance on phones and tablets (wide screens have the side panel instead). */
 function renderStrip(v: PublicState): void {
   const cpu = ctl?.cpu ?? [], me = ctl?.visibleSeat();
@@ -348,7 +369,9 @@ function renderStrip(v: PublicState): void {
     })
     .join('');
   el.setAttribute('aria-label', `${teamed(v) ? t('teamsH') : t('players')}: ${v.players.map((pl) => pl.name).join(', ')}`);
-  el.querySelector('.cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  // Keep whoever's turn it is in view when the row is wider than the screen (only when the turn changes).
+  if (stripTurn !== v.turn && el.scrollWidth > el.clientWidth) el.querySelector('.cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  stripTurn = v.turn;
 }
 
 /* ---------------- side panels ---------------- */

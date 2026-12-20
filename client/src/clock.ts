@@ -9,7 +9,9 @@ import { sfx } from './sound.js';
 export type ClockPhase = 'play' | 'draw';
 
 const ARC = 97.4; // circumference of the r=15.5 ring
-let phase: ClockPhase | null = null, end = 0, total = 1, raf = 0, sec = -1;
+/** The ring moves in small steps: redrawing it every frame made the whole game repaint and lag on phones. */
+const STEP_MS = 200;
+let phase: ClockPhase | null = null, end = 0, total = 1, timer: ReturnType<typeof setTimeout> | undefined, sec = -1;
 let onUp: (() => void) | null = null;
 let ticks = true;
 
@@ -26,7 +28,7 @@ export function startClock(p: ClockPhase, msLeft: number, totalMs: number, up?: 
 }
 
 export function stopClock(): void {
-  cancelAnimationFrame(raf);
+  clearTimeout(timer);
   phase = null;
   onUp = null;
   const el = $('tmr');
@@ -55,5 +57,5 @@ function tick(): void {
     up?.();
     return;
   }
-  raf = requestAnimationFrame(tick);
+  timer = setTimeout(tick, Math.min(STEP_MS, left));
 }
